@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoga waitlist demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px 48px;align-items:start}
+header{grid-column:1/-1}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+header p{margin:0;max-width:62ch}
+.stage{position:sticky;top:20px;grid-column:2;grid-row:2/4;display:grid;justify-items:center;gap:12px}
+.phone{width:270px;min-height:392px;border:3px solid #000;border-radius:36px;padding:20px 18px;background:#fff;display:flex;flex-direction:column}
+.who{font-size:15px;text-align:center;margin:0}
+.time{font-size:38px;font-weight:700;text-align:center;line-height:1.15;margin:0 0 16px}
+.card{border-radius:16px;padding:14px;background:#eaedf6}
+.card.bad{background:#1f2860;color:#fff}.card.ok{box-shadow:inset 0 0 0 2px #1f2860}
+.card h3{font-size:19px;line-height:1.25;margin:0 0 4px}.card p{margin:0;font-size:16px;line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:12px}
+.studio{font-size:15px;margin:auto 0 0;padding-top:14px;border-top:1px solid #bbb}
+button{font:inherit;min-height:44px;padding:8px 16px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer}
+button.main{background:#1f2860;border-color:#1f2860;color:#fff;font-weight:600}
+button:focus-visible,label:focus-within,textarea:focus-visible,input:focus-visible{outline:3px solid #1f2860;outline-offset:2px}
+.acts button{flex:1;padding:6px 8px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;font-size:22px;font-weight:700;line-height:1.3;margin-bottom:4px}
+.lead{margin:0 0 14px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 10px;padding:12px 14px;border:2px solid #bbb;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.opt:has(input:checked){border-color:#1f2860;background:#eaedf6}
+.opt input{width:20px;height:20px;margin:3px 0 0;accent-color:#1f2860}
+.opt b{font-weight:650}.opt span{grid-column:2;font-size:16px}
+textarea,.fix{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #777;border-radius:10px;margin-top:6px}
+nav{display:flex;gap:10px;align-items:center;margin:14px 0 0}
+h2{font-size:22px;margin:30px 0 4px}
+ul{list-style:none;padding:0;margin:10px 0 0}
+li{border-top:1px solid #ccc;padding:8px 0}
+li label{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:36px;cursor:pointer}
+li i{font-style:normal;font-size:15px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+li input[type=checkbox]{width:20px;height:20px;accent-color:#1f2860}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f2f2;padding:14px;border-radius:10px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ main{display:block;padding:14px 16px 40px}h1{font-size:22px}
+ .stage{top:0;background:#fff;margin:10px -16px 14px;padding:8px 16px 10px;border-bottom:1px solid #bbb;gap:8px;z-index:2}
+ .phone{width:100%;max-width:340px;min-height:0;border-radius:24px;padding:10px 14px}
+ .who{display:inline;font-size:14px}.time{font-size:24px;margin:0 0 6px}
+ .card{padding:10px 12px}.card h3{font-size:17px}.card p{font-size:15px}.acts{margin-top:8px}
+ .studio{padding-top:8px;margin-top:8px;font-size:14px}legend{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>A spot opens at 5:40 am. Class is at 7.</h1>
+<p>You asked for a waitlist that fills empty spots by itself. Here are two things you didn't mention. Pick an option and watch the phone.</p>
+</header>
+
+<section class="stage" aria-label="Pretend app">
+<div class="phone" aria-live="polite">
+<p class="who" id="who"></p><p class="time" id="time"></p>
+<div class="card" id="card"><h3 id="t"></h3><p id="s"></p><div class="acts" id="acts"></div></div>
+<p class="studio" id="studio"></p>
+</div>
+<button class="main" id="next">Move time forward</button>
+</section>
+
+<section>
+<form id="form"></form>
+<nav><button type="button" id="other"></button></nav>
+</section>
+
+<section>
+<h2>What I guessed for you</h2>
+<p class="lead">Tick anything that's wrong and say what it should be.</p>
+<ul id="guesses"></ul>
+<h2>Take it to your coding agent</h2>
+<p class="lead">This copies your idea, your choices and my guesses, ready to build from.</p>
+<button class="main" id="copy">Copy the brief</button>
+<span id="done" role="status"></span>
+<pre id="brief" hidden></pre>
+<p class="lead" style="margin-top:36px">Made with <a href="https://github.com/olioDuan/demo-me">demo-me</a>. The studio and Mia are made up.</p>
+</section>
+</main>
+<script>
+const idea="You run a small yoga studio. When someone cancels, the next person on the waitlist should get the spot without you doing anything. People can cancel right up to class, you reach them by text, and a no-show still uses up one class. The point is that no mat sits empty and you never have to phone around.";
+const choices=[
+{q:"Who gets the 5:40 am spot?",lead:"Mia is first in line, and she's asleep.",pick:"ask",opts:[
+ {id:"book",name:"Book Mia right away",plus:"The spot is filled in a second.",minus:"If she sleeps through it, she loses a class."},
+ {id:"ask",name:"Ask her first, 15 minutes to answer",plus:"Nobody is booked without knowing.",minus:"Phones buzz early, one after another."},
+ {id:"open",name:"Show it in the app, first tap gets it",plus:"Nobody gets woken up.",minus:"Being first in line stops mattering."}]},
+{q:"What does Mia see while she waits?",lead:"It's the evening before, and class is full.",pick:"place",opts:[
+ {id:"place",name:"Her place in line",plus:"She can judge her chances.",minus:"People far down the list may give up."},
+ {id:"plain",name:"Only that she's on the list",plus:"Simple, nothing to explain.",minus:"She'll text you to ask."}]}];
+const scenes={
+book:[["5:40 am","You're in for 7:00 yoga","A spot opened, so we booked you.","","Studio: 12 of 12 mats taken.",["Can't make it"]],
+ ["7:10 am","You missed 7:00 yoga","1 class used. You have 7 left.","bad","Studio: 11 of 12 mats taken. Mia never saw the text."]],
+ask:[["5:40 am","A spot opened for 7:00 yoga","Want it? Answer by 5:55.","","Studio: 11 of 12 mats taken.",["I'm in","Pass"]],
+ ["5:55 am","We asked the next person","You didn't answer in time. No class used.","","Studio: Leo is being asked now."],
+ ["6:25 am","7:00 yoga is full","You're first in line for Thursday.","","Studio: Priya said yes. 12 of 12 mats taken."]],
+open:[["5:40 am","No new messages","The spot is open to everyone in the app.","","Studio: 11 of 12 mats taken."],
+ ["6:25 am","7:00 yoga is full","Priya took the open spot at 6:10.","bad","Studio: 12 of 12 mats taken. Mia was first in line."]],
+place:[["9:00 pm","You're 1st in line","7:00 yoga is full. 4 people are waiting.","","Studio: 12 of 12 mats taken.",["Leave the waitlist"]]],
+plain:[["9:00 pm","You're on the waitlist","7:00 yoga is full. We'll text you if a spot opens.","","Studio: 12 of 12 mats taken.",["Leave the waitlist"]]]};
+const replies={"Can't make it":["Passed to Leo","Thanks for the heads-up. No class used.","ok","Studio: Leo is booked. 12 of 12 mats taken."],
+"I'm in":["You're in for 7:00 yoga","See you soon, Mia.","ok","Studio: 12 of 12 mats taken."],
+"Pass":["Passed to Leo","You're first in line for Thursday.","ok","Studio: Leo is being asked now."],
+"Leave the waitlist":["You left the waitlist","You can join again any time.","ok","Studio: Leo moves up to first in line."]};
+const guesses=["People can wait for more than one class at a time","Leaving the waitlist takes one tap","Whoever joined first is first in line","Members can't see each other's names","A spot from the waitlist costs the same one class","The waitlist closes when class starts"];
+const $=i=>document.getElementById(i),st={cur:0,sel:choices.map(c=>c.pick),none:["",""],step:0,wrong:{}};
+function show(r){const s=scenes[st.sel[st.cur]==="none"?choices[st.cur].pick:st.sel[st.cur]][st.step];
+ const [t,h,p,k,studio,acts]=r?[s[0],...r]:s;
+ $("who").textContent="Mia's phone";$("time").textContent=t;$("t").textContent=h;$("s").textContent=p;$("card").className="card "+k;$("studio").textContent=studio;
+ $("acts").replaceChildren(...(acts||[]).map(a=>{const b=document.createElement("button");b.textContent=a;b.onclick=()=>show(replies[a]);return b}));
+ const n=scenes[st.sel[st.cur]]||[];$("next").hidden=n.length<2;$("next").textContent=st.step<n.length-1?"Move time forward":"Back to 5:40 am";}
+function draw(){const c=choices[st.cur];
+ $("form").innerHTML=`<fieldset><legend>${c.q}</legend><p class="lead">${c.lead}</p>`+c.opts.map(o=>`<label class="opt"><input type="radio" name="o" value="${o.id}"><b>${o.name}${o.id===c.pick?" (my pick)":""}</b><span>Good: ${o.plus}</span><span>Catch: ${o.minus}</span></label>`).join("")+`<label class="opt"><input type="radio" name="o" value="none"><b>None of these</b></label><textarea id="none" rows="2" aria-label="What you want instead" placeholder="What do you want instead?" hidden></textarea></fieldset>`;
+ $("form").querySelectorAll("input").forEach(i=>{i.checked=i.value===st.sel[st.cur];i.onchange=()=>{st.sel[st.cur]=i.value;st.step=0;$("none").hidden=i.value!=="none";show()}});
+ $("none").hidden=st.sel[st.cur]!=="none";$("none").value=st.none[st.cur];$("none").oninput=e=>st.none[st.cur]=e.target.value;
+ $("other").textContent=st.cur?"Back to the first choice":"Next choice: what she sees while waiting";show()}
+$("other").onclick=()=>{st.cur=1-st.cur;st.step=0;draw()};
+$("next").onclick=()=>{const n=scenes[st.sel[st.cur]].length;st.step=(st.step+1)%n;show()};
+$("form").onsubmit=e=>e.preventDefault();
+guesses.forEach((g,i)=>{const li=document.createElement("li");li.innerHTML=`<label>${g}<i><input type="checkbox">Wrong</i></label><input class="fix" aria-label="What it should be" placeholder="What should it be?" hidden>`;
+ const [c,f]=li.querySelectorAll("input");c.onchange=()=>{f.hidden=!c.checked;c.checked?st.wrong[i]=f.value:delete st.wrong[i]};f.oninput=()=>st.wrong[i]=f.value;$("guesses").append(li)});
+$("copy").onclick=async()=>{const b=`Build this.\n\nWhat I want\n${idea}\n\nWhat I chose\n`+choices.map((c,i)=>{const o=c.opts.find(o=>o.id===st.sel[i]);return`- ${c.q} ${o?o.name:"None of these: "+(st.none[i]||"ask me")}`}).join("\n")+`\n\nGuesses the AI made for me\n`+guesses.map((g,i)=>i in st.wrong?`- WRONG: ${g}. Should be: ${st.wrong[i]||"ask me"}`:`- ${g}`).join("\n");
+ $("brief").textContent=b;$("brief").hidden=false;try{await navigator.clipboard.writeText(b);$("done").textContent=" Copied."}catch{$("done").textContent=" Select the text below to copy it."}};
+draw();
+</script>
+</body>
+</html>
