@@ -1,0 +1,14 @@
+{
+  "name": "demo-me",
+  "displayName": "Demo Me",
+  "version": "1.0.0",
+  "description": "Asks a few questions, says your idea back to check it, then shows a rough clickable demo of the choices you had not thought about.",
+  "author": {
+    "name": "Wenbo Duan",
+    "url": "https://github.com/olioDuan"
+  },
+  "homepage": "https://github.com/olioDuan/demo-me",
+  "repository": "https://github.com/olioDuan/demo-me",
+  "license": "MIT",
+  "keywords": ["prototype", "requirements", "planning", "product-design", "demo"]
+}
