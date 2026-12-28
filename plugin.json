@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "demo-me",
+  "displayName": "Demo Me",
+  "version": "1.0.0",
+  "description": "Asks a few questions, says your idea back to check it, then shows a rough clickable demo of the choices you had not thought about.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Demo me: an app for calling my parents, who live abroad",
+    "Demo me: add comments to my photo app",
+    "Demo me: where should the sleep timer go on this screen?"
+  ],
+  "author": {
+    "name": "Wenbo Duan",
+    "url": "https://github.com/olioDuan"
+  },
+  "homepage": "https://github.com/olioDuan/demo-me",
+  "repository": "https://github.com/olioDuan/demo-me",
+  "license": "MIT",
+  "keywords": ["prototype", "requirements", "planning", "product-design", "demo"]
+}
